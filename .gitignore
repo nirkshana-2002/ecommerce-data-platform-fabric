@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Local data and secrets: never commit
+local_data/
+.env
+*.zip
+*.parquet
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
