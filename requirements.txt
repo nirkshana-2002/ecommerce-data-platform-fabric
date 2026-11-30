@@ -1,0 +1,6 @@
+pandas
+pyarrow
+openpyxl
+lxml
+faker
+requests
