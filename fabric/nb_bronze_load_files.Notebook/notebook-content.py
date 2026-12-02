@@ -25,7 +25,7 @@
 
 LANDING_ROOT = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/67e7c6b9-8560-4146-bffc-8e8273a7112f/Files/landing"
 CTL_LOG_PATH = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/7245e68b-6704-4e47-9eb9-1a7ddf10058b/Tables/dbo/ctl_landing_log"
-ONLY_ENTITIES = None
+ONLY_ENTITIES = ["states", "rates"]
 
 # METADATA ********************
 
@@ -83,6 +83,9 @@ def read_files(fmt, paths, options):
         return df
     if fmt == "parquet":
         return spark.read.parquet(*paths).withColumn("_file_url", F.input_file_name())
+    if fmt == "json_raw":
+        df = spark.read.option("wholetext", "true").text(paths).withColumnRenamed("value", "raw_json")
+        return df.withColumn("_file_url", F.input_file_name())
     if fmt == "excel":
         frames = []
         for i, path in enumerate(paths):
@@ -200,6 +203,27 @@ for table, exp in expected.items():
         print(f"{'OK   ' if n == exp else 'CHECK'} {table}: {n:,} (expected {exp:,})")
     else:
         print(f"      {table}: not loaded yet")
+
+spark.read.format("delta").load(CTL_LOG_PATH).groupBy("status").count().show()
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+for table, exp in {"brz_ref_geography": 27, "brz_fx_rates": 110}.items():
+    n = spark.table(f"dbo.{table}").count()
+    print(f"{'OK   ' if n == exp else 'CHECK'} {table}: {n:,} (expected {exp:,})")
+
+# Is the history file daily or weekly?
+import json
+hist = spark.table("dbo.brz_fx_rates").filter("_load_type = 'history'").collect()[0]["raw_json"]
+rates = json.loads(hist)["rates"]
+print(f"History file: {len(rates)} dates, first {min(rates)}, last {max(rates)}")
 
 spark.read.format("delta").load(CTL_LOG_PATH).groupBy("status").count().show()
 
