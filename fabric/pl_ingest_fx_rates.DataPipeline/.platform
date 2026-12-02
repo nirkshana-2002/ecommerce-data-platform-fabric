@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_ingest_fx_rates"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9a7465d0-3e19-94f2-4cef-f66b9ce0e394"
+  }
+}

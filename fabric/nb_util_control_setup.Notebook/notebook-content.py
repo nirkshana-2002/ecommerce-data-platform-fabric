@@ -38,6 +38,8 @@ rows = [
     ("partner_catalog", "catalog", "parquet", "brz_catalog", json.dumps({}), True),
     ("marketing_excel", "marketing_spend", "excel", "brz_marketing_spend", json.dumps({"sheet": "Spend", "skiprows": 2}), True),
     ("marketing_excel", "seller_onboarding", "excel", "brz_seller_onboarding", json.dumps({"sheet": "Sellers", "skiprows": 2}), True),
+    ("ibge_api", "states", "json", "brz_ref_geography", json.dumps({}), True),
+    ("fx_api", "rates", "json_raw", "brz_fx_rates", json.dumps({}), True),
 ]
 schema = StructType([
     StructField("source_system", StringType()),
