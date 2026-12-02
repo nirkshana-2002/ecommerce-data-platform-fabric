@@ -84,9 +84,10 @@ skipped = 0
 
 for f in list_files(LANDING_ROOT):
     rel = f.path.split("/landing/", 1)[1]
-    parts = rel.split("/")
+    parts = rel.split("/") 
     if len(parts) < 4 or not parts[2].startswith("ingest_date="):
         skipped += 1
+        print("Skipped:", rel)
         continue
     ingest_date = datetime.strptime(parts[2].replace("ingest_date=", ""), "%Y-%m-%d").date()
     rows.append((rel, f.name, parts[0], parts[1], ingest_date, int(f.size)))

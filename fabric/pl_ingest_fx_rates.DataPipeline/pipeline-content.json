@@ -1,0 +1,204 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "Copy",
+        "typeProperties": {
+          "source": {
+            "type": "RestSource",
+            "requestMethod": "GET",
+            "paginationRules": {
+              "supportRFC5988": "true"
+            },
+            "httpRequestTimeout": "00:01:40",
+            "requestInterval": "00.00:00:00.010",
+            "datasetSettings": {
+              "type": "RestResource",
+              "typeProperties": {
+                "relativeUrl": "@concat('/v1/', pipeline().parameters.history_start, '..', pipeline().parameters.history_end, '?base=', pipeline().parameters.base, '&symbols=', pipeline().parameters.symbols)"
+              },
+              "schema": [],
+              "externalReferences": {
+                "connection": "a548c330-8fdb-46ac-9862-7d5093254df9"
+              },
+              "annotations": []
+            }
+          },
+          "sink": {
+            "type": "JsonSink",
+            "formatSettings": {
+              "type": "JsonWriteSettings"
+            },
+            "storeSettings": {
+              "type": "LakehouseWriteSettings"
+            },
+            "datasetSettings": {
+              "type": "Json",
+              "typeProperties": {
+                "location": {
+                  "type": "LakehouseLocation",
+                  "folderPath": {
+                    "value": "@concat('landing/fx_api/rates/ingest_date=', pipeline().parameters.history_end)",
+                    "type": "Expression"
+                  },
+                  "fileName": {
+                    "value": "@concat('rates_history_', formatDateTime(pipeline().parameters.history_end, 'yyyyMMdd'), '.json')",
+                    "type": "Expression"
+                  }
+                }
+              },
+              "schema": {},
+              "linkedService": {
+                "name": "lh_landing",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "artifactId": "73a7112f-8e82-bffc-4146-856067e7c6b9",
+                    "workspaceId": "00000000-0000-0000-0000-000000000000",
+                    "rootFolder": "Files"
+                  },
+                  "annotations": []
+                }
+              },
+              "annotations": []
+            }
+          },
+          "enableStaging": false
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "copy_fx_history_to_landing",
+        "dependsOn": []
+      },
+      {
+        "type": "ForEach",
+        "typeProperties": {
+          "batchCount": 4,
+          "items": {
+            "value": "@range(0, pipeline().parameters.days)",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "type": "Copy",
+              "typeProperties": {
+                "source": {
+                  "type": "RestSource",
+                  "requestMethod": "GET",
+                  "paginationRules": {
+                    "supportRFC5988": "true"
+                  },
+                  "httpRequestTimeout": "00:01:40",
+                  "requestInterval": "00.00:00:00.010",
+                  "datasetSettings": {
+                    "type": "RestResource",
+                    "typeProperties": {
+                      "relativeUrl": {
+                        "value": "@concat('/v1/', formatDateTime(addDays(pipeline().parameters.daily_start, item()), 'yyyy-MM-dd'), '?base=', pipeline().parameters.base, '&symbols=', pipeline().parameters.symbols)",
+                        "type": "Expression"
+                      }
+                    },
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "a548c330-8fdb-46ac-9862-7d5093254df9"
+                    },
+                    "annotations": []
+                  }
+                },
+                "sink": {
+                  "type": "JsonSink",
+                  "formatSettings": {
+                    "type": "JsonWriteSettings"
+                  },
+                  "storeSettings": {
+                    "type": "LakehouseWriteSettings"
+                  },
+                  "datasetSettings": {
+                    "type": "Json",
+                    "typeProperties": {
+                      "location": {
+                        "type": "LakehouseLocation",
+                        "folderPath": {
+                          "value": "@concat('landing/fx_api/rates/ingest_date=', formatDateTime(addDays(pipeline().parameters.daily_start, item()), 'yyyy-MM-dd'))",
+                          "type": "Expression"
+                        },
+                        "fileName": {
+                          "value": "@concat('rates_', formatDateTime(addDays(pipeline().parameters.daily_start, item()), 'yyyyMMdd'), '.json')",
+                          "type": "Expression"
+                        }
+                      }
+                    },
+                    "schema": {},
+                    "linkedService": {
+                      "name": "lh_landing",
+                      "properties": {
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "artifactId": "73a7112f-8e82-bffc-4146-856067e7c6b9",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "rootFolder": "Files"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "enableStaging": false
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "copy_fx_daily_to_landing",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "foreach_daily_rates",
+        "dependsOn": [
+          {
+            "activity": "copy_fx_history_to_landing",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "history_start": {
+        "type": "string",
+        "defaultValue": "2016-09-01"
+      },
+      "history_end": {
+        "type": "string",
+        "defaultValue": "2018-06-30"
+      },
+      "daily_start": {
+        "type": "string",
+        "defaultValue": "2018-07-01"
+      },
+      "days": {
+        "type": "int",
+        "defaultValue": 109
+      },
+      "base": {
+        "type": "string",
+        "defaultValue": "BRL"
+      },
+      "symbols": {
+        "type": "string",
+        "defaultValue": "USD, EUR"
+      }
+    }
+  }
+}
