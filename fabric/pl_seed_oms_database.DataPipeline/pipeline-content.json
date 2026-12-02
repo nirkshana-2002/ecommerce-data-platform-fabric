@@ -1,0 +1,144 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "ForEach",
+        "typeProperties": {
+          "batchCount": 2,
+          "items": {
+            "value": "@pipeline().parameters.seed_files",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "type": "Copy",
+              "typeProperties": {
+                "source": {
+                  "type": "DelimitedTextSource",
+                  "formatSettings": {
+                    "type": "DelimitedTextReadSettings"
+                  },
+                  "storeSettings": {
+                    "type": "LakehouseReadSettings",
+                    "recursive": true,
+                    "enablePartitionDiscovery": false
+                  },
+                  "datasetSettings": {
+                    "type": "DelimitedText",
+                    "typeProperties": {
+                      "location": {
+                        "type": "LakehouseLocation",
+                        "folderPath": "oms_seed",
+                        "fileName": {
+                          "value": "@item().file",
+                          "type": "Expression"
+                        }
+                      },
+                      "columnDelimiter": ",",
+                      "quoteChar": "\"",
+                      "escapeChar": "\"",
+                      "firstRowAsHeader": true
+                    },
+                    "schema": [],
+                    "linkedService": {
+                      "name": "lh_control",
+                      "properties": {
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "artifactId": "df10058b-1a7d-9eb9-4e47-67047245e68b",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "rootFolder": "Files"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "sink": {
+                  "type": "FabricSqlDatabaseSink",
+                  "preCopyScript": "@concat('TRUNCATE TABLE oms.', item().table)",
+                  "sqlWriterUseTableLock": false,
+                  "writeBehavior": "insert",
+                  "datasetSettings": {
+                    "type": "FabricSqlDatabaseTable",
+                    "typeProperties": {
+                      "schema": "oms",
+                      "table": {
+                        "value": "@item().table",
+                        "type": "Expression"
+                      }
+                    },
+                    "schema": [],
+                    "connectionSettings": {
+                      "name": "db_oms",
+                      "properties": {
+                        "type": "FabricSqlDatabase",
+                        "typeProperties": {
+                          "artifactId": "262f8a50-c31d-b349-4048-23f8d52277ed",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000"
+                        },
+                        "externalReferences": {
+                          "connection": "0c9e34ae-43af-4f9d-9360-de7bbe360c81"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "translator": {
+                  "type": "TabularTranslator",
+                  "typeConversion": true,
+                  "typeConversionSettings": {
+                    "allowDataTruncation": true,
+                    "treatBooleanAsNumber": false
+                  }
+                },
+                "enableStaging": false
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "copy_seed_csv_to_oms",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "foreach_seed_file",
+        "dependsOn": []
+      }
+    ],
+    "parameters": {
+      "seed_files": {
+        "type": "array",
+        "defaultValue": [
+          {
+            "file": "customers_initial.csv",
+            "table": "customers"
+          },
+          {
+            "file": "products_initial.csv",
+            "table": "products"
+          },
+          {
+            "file": "sellers.csv",
+            "table": "sellers"
+          },
+          {
+            "file": "customer_changes.csv",
+            "table": "customer_changes"
+          },
+          {
+            "file": "product_changes.csv",
+            "table": "product_changes"
+          }
+        ]
+      }
+    }
+  }
+}
