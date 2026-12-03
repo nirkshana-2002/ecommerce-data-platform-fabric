@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_silver_master_data"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "deb90874-7b6c-9117-43c8-465927f5ee52"
+  }
+}
