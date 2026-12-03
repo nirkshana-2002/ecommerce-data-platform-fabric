@@ -25,7 +25,7 @@
 
 LANDING_ROOT = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/67e7c6b9-8560-4146-bffc-8e8273a7112f/Files/landing"
 CTL_LOG_PATH = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/7245e68b-6704-4e47-9eb9-1a7ddf10058b/Tables/dbo/ctl_landing_log"
-ONLY_ENTITIES = ["states", "rates"]
+ONLY_ENTITIES = ["customer_reference"]
 
 # METADATA ********************
 
@@ -192,10 +192,12 @@ for cfg in config:
 # CELL ********************
 
 expected = {
-    "brz_orders": 99441, "brz_order_items": 112650, "brz_payments": 103886,
+    "brz_orders": 101429, "brz_order_items": 114902, "brz_payments": 105962,
     "brz_reviews": 99224, "brz_geolocation": 1000163, "brz_category_translation": 71,
     "brz_settlement": 99340, "brz_catalog": 560167,
     "brz_marketing_spend": 125, "brz_seller_onboarding": 3095,
+    "brz_ref_geography": 27, "brz_fx_rates": 110,
+    "brz_customers": 100875, "brz_products": 33280, "brz_sellers": 3095,
 }
 for table, exp in expected.items():
     if table_exists(f"dbo.{table}"):
@@ -226,6 +228,35 @@ rates = json.loads(hist)["rates"]
 print(f"History file: {len(rates)} dates, first {min(rates)}, last {max(rates)}")
 
 spark.read.format("delta").load(CTL_LOG_PATH).groupBy("status").count().show()
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+for table in ["brz_customers", "brz_products", "brz_sellers"]:
+    print(table, f"{spark.table('dbo.' + table).count():,}")
+spark.sql("""
+    SELECT _load_type, COUNT(*) AS rows
+    FROM dbo.brz_customers GROUP BY _load_type
+""").show()
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+for table, exp in {"brz_orders": 101429, "brz_order_items": 114902, "brz_payments": 105962}.items():
+    n = spark.table(f"dbo.{table}").count()
+    print(f"{'OK   ' if n == exp else 'CHECK'} {table}: {n:,} (expected {exp:,})")
 
 # METADATA ********************
 
