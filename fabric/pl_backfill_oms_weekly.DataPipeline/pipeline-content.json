@@ -1,0 +1,47 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "ForEach",
+        "typeProperties": {
+          "isSequential": true,
+          "items": {
+            "value": "@range(1, 16)",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "type": "InvokePipeline",
+              "typeProperties": {
+                "parameters": {
+                  "through_date": {
+                    "value": "@formatDateTime(addDays('2018-06-30', mul(item(), 7)), 'yyyy-MM-dd')",
+                    "type": "Expression"
+                  }
+                },
+                "waitOnCompletion": true,
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "pipelineId": "4940f135-e9e9-8838-4aac-1f1b1ecf1896",
+                "operationType": "InvokeFabricPipeline"
+              },
+              "externalReferences": {
+                "connection": "db6ca04f-b2a0-4307-b9b2-2762716c82da"
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "run_oms_incremental",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "foreach_week",
+        "dependsOn": []
+      }
+    ]
+  }
+}

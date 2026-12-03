@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_backfill_oms_weekly"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f1bdd514-fae8-831e-4b32-1389e16add78"
+  }
+}
