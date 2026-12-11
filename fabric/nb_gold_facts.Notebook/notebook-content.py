@@ -22,8 +22,7 @@
 
 # CELL ********************
 
-SILVER_TABLE_PATH = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/ec61679a-4346-4028-88f0-2851e1b53512/Tables/dbo/slv_orders"
-CONTROL_TABLE_PATH = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/7245e68b-6704-4e47-9eb9-1a7ddf10058b/Tables/dbo/ctl_landing_log"
+%run nb_util_paths
 
 # METADATA ********************
 
@@ -140,23 +139,27 @@ print(f"fact_order_items: {foi.count():,} | without an order {foi.filter('order_
 
 # CELL ********************
 
-fo_keys = spark.table("dbo.fact_orders").select("order_id", "customer_key", "order_date_key", "order_date")
+fo_keys = spark.table("dbo.fact_orders").select("order_id", "customer_key", "geography_key",
+                                                "order_date_key", "order_date")
 
 fp = (silver("slv_payments").join(fo_keys, "order_id", "left")
       .join(fx, F.col("order_date") == F.col("fx_date"), "left")
       .select("order_id", "payment_sequential", "payment_type", "payment_installments", "payment_value",
               F.round(F.col("payment_value") * F.col("usd_per_brl"), 2).alias("payment_value_usd"),
-              "customer_key", "order_date_key"))
+              "customer_key", "geography_key", "order_date_key"))
 fp = save(fp, "fact_payments")
 
-fr = (silver("slv_reviews").join(fo_keys.select("order_id", "customer_key", "order_date_key"), "order_id", "left")
-      .select("review_id", "order_id", "review_score", "customer_key", "order_date_key",
+fr = (silver("slv_reviews")
+      .join(fo_keys.select("order_id", "customer_key", "geography_key", "order_date_key"), "order_id", "left")
+      .select("review_id", "order_id", "review_score", "customer_key", "geography_key", "order_date_key",
               F.date_format("review_creation_ts", "yyyyMMdd").cast("int").alias("review_date_key"),
               (F.length(F.coalesce("review_comment_message", F.lit(""))) > 0).alias("has_comment"),
               F.round((F.col("review_answer_ts").cast("long") - F.col("review_creation_ts").cast("long")) / 3600.0, 1)
               .alias("response_hours")))
 fr = save(fr, "fact_reviews")
-print(f"fact_payments: {fp.count():,} | fact_reviews: {fr.count():,} | reviews without an order {fr.filter('order_date_key IS NULL').count():,}")
+print(f"fact_payments: {fp.count():,} | fact_reviews: {fr.count():,} | "
+      f"payments without geography {fp.filter('geography_key IS NULL').count():,} | "
+      f"reviews without geography {fr.filter('geography_key IS NULL').count():,}")
 
 # METADATA ********************
 

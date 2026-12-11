@@ -22,11 +22,7 @@
 
 # CELL ********************
 
-# Paste the ABFS path of the landing folder 
-
-LANDING_ROOT = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/67e7c6b9-8560-4146-bffc-8e8273a7112f/Files/landing"
-LOG_TABLE = "dbo.ctl_landing_log"
-
+%run nb_util_paths
 
 # METADATA ********************
 

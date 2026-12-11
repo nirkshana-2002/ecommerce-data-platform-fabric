@@ -22,8 +22,7 @@
 
 # CELL ********************
 
-SILVER_TABLE_PATH = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/ec61679a-4346-4028-88f0-2851e1b53512/Tables/dbo/slv_orders"
-
+%run nb_util_paths
 
 # METADATA ********************
 

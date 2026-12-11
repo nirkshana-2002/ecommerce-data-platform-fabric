@@ -22,8 +22,7 @@
 
 # CELL ********************
 
-BRONZE_TABLE_PATH = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/77247fcd-31e4-4da2-8798-ba91a94b5da4/Tables/dbo/brz_orders"
-CONTROL_TABLE_PATH = "abfss://ac06e1f5-623a-4da8-a5db-dc1386e6f999@onelake.dfs.fabric.microsoft.com/7245e68b-6704-4e47-9eb9-1a7ddf10058b/Tables/dbo/ctl_landing_log"
+%run nb_util_paths
 
 # METADATA ********************
 
